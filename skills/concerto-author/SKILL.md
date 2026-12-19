@@ -16,7 +16,7 @@ Help users author and edit [Concerto](https://github.com/accordproject/concerto)
 - A new `.cto` file is being created
 - Adding `concept`, `enum`, `participant`, `asset`, `transaction`, or `event` declarations
 - Adding properties, relationships, or imports across namespaces
-- Applying decorators (`@Term`, `@DecoratorCommand`, custom decorators)
+- Applying decorators (`@template`, `@Term`, `@DecoratorCommand`, custom decorators)
 - Versioning a namespace (`namespace org.example@1.2.3`)
 
 ## Approach
@@ -29,7 +29,8 @@ Help users author and edit [Concerto](https://github.com/accordproject/concerto)
    - `transaction` — submittable action, time-stamped
    - `event` — emitted notification
    - `enum` — closed set of values
-3. **Use scalars and `Optional` properties** rather than nullable workarounds. Properties default to required.
+   - For Accord Project templates, mark the root template `concept` or `asset` (e.g., `TemplateModel`) with the `@template` decorator.
+3. **Use scalars and `optional` properties** (lowercase `optional` keyword, e.g., `o String middleName optional`) rather than nullable workarounds. Properties default to required. Note that `DateTime` maps to an ISO-8601 `string` in TypeScript codegen (`@accordproject/concerto-codegen` / `@accordproject/template-engine` 5.3).
 4. **Use versioned namespace imports** (`import org.example@1.2.3.{TypeA, TypeB}`) when the source namespace is versioned.
 5. **Validate after edits** with the Concerto CLI: `npx @accordproject/concerto-cli parse --ctoFiles <files>`.
 
