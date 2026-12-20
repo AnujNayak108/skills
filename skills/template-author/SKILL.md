@@ -22,7 +22,7 @@ Author and edit [Accord Project](https://accordproject.org) smart legal contract
 
 ```
 my-template/
-  package.json          # name, version, accordproject metadata (runtime: "typescript")
+  package.json          # name, version, accordproject.template & accordproject.runtime ("typescript")
   README.md
   sample.json           # sample JSON instance conforming to the @template model
   request.json          # sample trigger request payload (when logic is present)
@@ -38,7 +38,7 @@ my-template/
 
 ## Approach
 
-1. **Decide the template kind and runtime:** Set `accordproject.template` (`"clause"` or `"contract"`) and `"runtime": "typescript"` in `package.json`.
+1. **Decide the template kind and runtime:** Set `accordproject.template` (`"clause"` or `"contract"`) and `accordproject.runtime` (`"typescript"`) in `package.json`.
 2. **Author the model first** (`model/model.cto`) — use a versioned namespace, decorate the root `concept` or `asset` with `@template`, and use lowercase `optional` for optional properties.
 3. **Write the grammar** (`text/grammar.tem.md`) — author TemplateMark prose tied to the model following the *TemplateMark rules* below.
 4. **Create sample JSON data** (`sample.json`, plus `request.json` when logic is present) — use versioned `$class` values and ISO-8601 `string` values for `DateTime` fields.
@@ -48,7 +48,7 @@ my-template/
 
 ## TemplateMark rules
 
-- **Optional fields must be guarded:** `@accordproject/template-engine` (5.3) rejects unguarded optional properties (`{{optionalField}}` fails). Always wrap optional properties in `{{#optional field}}…{{else}}…{{/optional}}` (the `{{else}}` branch is optional).
+- **Optional fields must be guarded:** `@accordproject/template-engine` (5.3) rejects unguarded optional properties (`{{optionalField}}` fails). Use `{{#optional field}}…{{else}}…{{/optional}}` as the recommended guard (the `{{else}}` branch is optional); `{{#if field}}…{{/if}}` guards are also accepted by the engine.
 - **Clause blocks:** Use `{{#clause fieldName}}…{{/clause}}` to scope variables to a nested clause or complex property.
 - **Lists:** Use `{{#olist items}}…{{/olist}}` for ordered lists and `{{#ulist items}}…{{/ulist}}` for unordered lists. Do **not** use `this` inside list scope — reference item properties directly by field name.
 - **Formulas:** Inline expressions `{{% ... %}}` must be single-line; multi-line formula blocks are not supported.
