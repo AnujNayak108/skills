@@ -1,0 +1,30 @@
+namespace org.acme.counter@1.0.0
+
+import org.accordproject.contract@0.2.0.Contract
+import org.accordproject.runtime@0.2.0.{Request, Response, State}
+
+@template
+asset CounterContract extends Contract {
+  o String owner
+  o Integer maxCount
+}
+
+transaction CounterRequest extends Request {
+  o Integer increment
+}
+
+transaction CounterResponse extends Response {
+  o String message
+  o Integer newCount
+}
+
+event CounterUpdated {
+  o Integer previousCount
+  o Integer nextCount
+}
+
+asset CounterState identified by stateId extends State {
+  o String stateId
+  o Integer count
+  o String owner
+}

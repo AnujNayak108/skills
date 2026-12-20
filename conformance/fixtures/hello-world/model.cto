@@ -1,0 +1,6 @@
+namespace hello@1.0.0
+
+@template
+concept HelloWorld {
+  o String name
+}

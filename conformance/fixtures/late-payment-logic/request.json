@@ -1,0 +1,7 @@
+{
+  "$class": "org.acme.latepayment@1.0.0.LatePaymentRequest",
+  "$timestamp": "2026-12-20T00:00:00.000Z",
+  "forceMajeure": false,
+  "agreedPayment": "2026-12-10T00:00:00.000Z",
+  "invoiceValue": 1000
+}

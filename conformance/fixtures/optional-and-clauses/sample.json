@@ -1,0 +1,27 @@
+{
+  "$class": "org.acme.summary@1.0.0.ContractSummary",
+  "customerName": "John Doe",
+  "address": {
+    "$class": "org.acme.summary@1.0.0.Address",
+    "line1": "1 Main Street",
+    "city": "Boston",
+    "state": "MA",
+    "country": "USA"
+  },
+  "loyaltyStatus": {
+    "$class": "org.acme.summary@1.0.0.LoyaltyStatus",
+    "level": "Gold"
+  },
+  "items": [
+    {
+      "$class": "org.acme.summary@1.0.0.LineItem",
+      "sku": "WIDGET-A",
+      "quantity": 2
+    },
+    {
+      "$class": "org.acme.summary@1.0.0.LineItem",
+      "sku": "WIDGET-B",
+      "quantity": 5
+    }
+  ]
+}

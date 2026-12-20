@@ -1,0 +1,5 @@
+{
+  "$class": "org.acme.counter@1.0.0.CounterRequest",
+  "$timestamp": "2026-12-20T00:00:00.000Z",
+  "increment": 2
+}

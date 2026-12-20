@@ -1,0 +1,7 @@
+{
+  "$class": "org.acme.counter@1.0.0.CounterContract",
+  "contractId": "counter-1",
+  "$identifier": "counter-1",
+  "owner": "Alice",
+  "maxCount": 10
+}

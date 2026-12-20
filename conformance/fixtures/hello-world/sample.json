@@ -1,0 +1,4 @@
+{
+  "$class": "hello@1.0.0.HelloWorld",
+  "name": "John Doe"
+}

@@ -1,0 +1,25 @@
+namespace org.acme.summary@1.0.0
+
+concept Address {
+  o String line1
+  o String city
+  o String state
+  o String country
+}
+
+concept LoyaltyStatus {
+  o String level
+}
+
+concept LineItem {
+  o String sku
+  o Integer quantity
+}
+
+@template
+concept ContractSummary {
+  o String customerName
+  o Address address
+  o LoyaltyStatus loyaltyStatus optional
+  o LineItem[] items
+}
