@@ -28,4 +28,4 @@ npm test
 
 ## Reusing in `#11`
 
-Import `validateTemplateArtifacts`, `validateModel`, `validateInstance`, and `TemplateArtifacts` / `ValidationResult` from `@accordproject/skills-conformance` (`./conformance/src/validators.ts`).
+Import `loadConformanceFixtures`, `validateTemplateArtifacts`, `validateModel`, `validateInstance`, and `ConformanceFixture` / `TemplateArtifacts` / `ValidationResult` from `@accordproject/skills-conformance` (`./conformance/src/validators.ts`).

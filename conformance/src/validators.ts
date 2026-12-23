@@ -8,7 +8,8 @@ import { TemplateMarkTransformer } from '@accordproject/markdown-template';
 import { TemplateArchiveProcessor } from '@accordproject/template-engine';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const BUNDLED_MODELS_DIR = path.resolve(__dirname, '../fixtures/bundled-models');
+const FIXTURES_DIR = path.resolve(__dirname, '../fixtures');
+const BUNDLED_MODELS_DIR = path.join(FIXTURES_DIR, 'bundled-models');
 const CICERO_RANGE = '^3.1.0';
 
 export type ValidationStage = 'model' | 'data' | 'template' | 'logic-compile' | 'logic-runtime';
@@ -30,6 +31,83 @@ export interface ValidationResult {
   renderedMarkdown?: string;
   initResult?: unknown;
   triggerResult?: unknown;
+}
+
+export interface ConformanceFixture {
+  id: string;
+  prompt: string;
+  requires: { grammar: boolean; request: boolean; logic: boolean };
+  artifacts: TemplateArtifacts;
+  expected: {
+    renderedContains: string[];
+    triggerResultContains?: Record<string, unknown>;
+  };
+}
+
+const FIXTURE_SPECS: Record<string, Omit<ConformanceFixture, 'id' | 'requires' | 'artifacts'>> = {
+  'hello-world': {
+    prompt: 'Author a Hello World Concerto model, TemplateMark grammar, and JSON sample with a required `name` field.',
+    expected: { renderedContains: ['Hello John Doe!'] },
+  },
+  'optional-and-clauses': {
+    prompt: 'Author a ContractSummary template with guarded `{{#optional}}...{{else}}...{{/optional}}`, `{{#clause}}`, `{{#olist}}`/`{{#ulist}}` (no `this`), and single-line `{{% ... %}}`.',
+    expected: {
+      renderedContains: [
+        'Summary for John Doe (8 chars)',
+        'Loyalty status: Gold.',
+        'Address: 1 Main Street, Boston, MA, USA',
+        'WIDGET-A (2)',
+        'WIDGET-B (5)',
+      ],
+    },
+  },
+  'counter-logic': {
+    prompt: 'Author a stateful CounterContract with `init()` and `trigger()`, `import type` from `./generated/<namespace>`, and deterministic `DateTime` timestamps.',
+    expected: {
+      renderedContains: ['Alice', '10'],
+      triggerResultContains: { newCount: 2 },
+    },
+  },
+  'late-payment-logic': {
+    prompt: 'Author a LatePaymentContract importing Accord Project `Duration` and `MonetaryAmount`, using `import type` for `CurrencyCode` and deterministic `DateTime` math.',
+    expected: {
+      renderedContains: ['Late Payment Penalty', '10.5%', 'Penalty period: 2 days', '55.0%'],
+      triggerResultContains: {
+        penalty: {
+          $class: 'org.accordproject.money@0.3.0.MonetaryAmount',
+          doubleValue: 525,
+          currencyCode: 'USD',
+        },
+      },
+    },
+  },
+};
+
+/** Loads checked-in conformance fixtures with prompts, artifact requirements, and expectations for `#11`. */
+export function loadConformanceFixtures(): ConformanceFixture[] {
+  return Object.entries(FIXTURE_SPECS).map(([id, spec]) => {
+    const dir = path.join(FIXTURES_DIR, id);
+    const read = (file: string) => fs.readFileSync(path.join(dir, file), 'utf8');
+    const exists = (file: string) => fs.existsSync(path.join(dir, file));
+    const hasGrammar = exists('grammar.tem.md');
+    const hasRequest = exists('request.json');
+    const hasLogic = exists('logic.ts');
+    return {
+      id,
+      prompt: spec.prompt,
+      requires: { grammar: hasGrammar, request: hasRequest, logic: hasLogic },
+      artifacts: {
+        name: id,
+        kind: 'contract',
+        modelCto: read('model.cto'),
+        templateMarkdown: hasGrammar ? read('grammar.tem.md') : undefined,
+        sampleJson: JSON.parse(read('sample.json')) as unknown,
+        requestJson: hasRequest ? (JSON.parse(read('request.json')) as unknown) : undefined,
+        logicTs: hasLogic ? read('logic.ts') : undefined,
+      },
+      expected: spec.expected,
+    };
+  });
 }
 
 const errorMessage = (err: unknown): string => {

@@ -1,73 +1,45 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
   type TemplateArtifacts,
   type ValidationStage,
+  loadConformanceFixtures,
   validateInstance,
   validateTemplateArtifacts,
 } from '../src/validators.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const FIXTURES_DIR = path.resolve(__dirname, '../fixtures');
 const FIXED_NOW = '2026-12-20T12:00:00.000Z';
 
-function loadFixture(name: string): TemplateArtifacts {
-  const dir = path.join(FIXTURES_DIR, name);
-  const read = (file: string) => fs.readFileSync(path.join(dir, file), 'utf8');
-  const exists = (file: string) => fs.existsSync(path.join(dir, file));
-  return {
-    name,
-    kind: 'contract',
-    modelCto: read('model.cto'),
-    templateMarkdown: exists('grammar.tem.md') ? read('grammar.tem.md') : undefined,
-    sampleJson: JSON.parse(read('sample.json')) as unknown,
-    requestJson: exists('request.json') ? (JSON.parse(read('request.json')) as unknown) : undefined,
-    logicTs: exists('logic.ts') ? read('logic.ts') : undefined,
-  };
-}
-
-const positiveFixtureNames = fs
-  .readdirSync(FIXTURES_DIR, { withFileTypes: true })
-  .filter((entry) => entry.isDirectory() && entry.name !== 'bundled-models')
-  .map((entry) => entry.name)
-  .sort();
-
 describe('Accord Project Skills Conformance Suite', () => {
+  const fixtures = loadConformanceFixtures();
+
   describe('Positive fixtures', () => {
-    it.each(positiveFixtureNames)('validates %s end-to-end offline', async (name) => {
-      const artifacts = loadFixture(name);
-      const result = await validateTemplateArtifacts(artifacts, { currentTime: FIXED_NOW });
+    it.each(fixtures)('validates $id deterministically end-to-end offline', async (fixture) => {
+      const first = await validateTemplateArtifacts(fixture.artifacts, { currentTime: FIXED_NOW });
+      const second = await validateTemplateArtifacts(fixture.artifacts, { currentTime: FIXED_NOW });
 
-      expect(result.error).toBeUndefined();
-      expect(result.ok).toBe(true);
-      expect(result.renderedMarkdown).toBeTruthy();
+      expect(first.error).toBeUndefined();
+      expect(first.ok).toBe(true);
+      expect(first).toEqual(second);
 
-      if (name === 'optional-and-clauses') {
-        expect(result.renderedMarkdown).toContain('Summary for John Doe (8 chars)');
-        expect(result.renderedMarkdown).toContain('Loyalty status: Gold.');
-        expect(result.renderedMarkdown).toContain('Address: 1 Main Street, Boston, MA, USA');
-        expect(result.renderedMarkdown).toContain('WIDGET-A (2)');
-        expect(result.renderedMarkdown).toContain('WIDGET-B (5)');
+      for (const snippet of fixture.expected.renderedContains) {
+        expect(first.renderedMarkdown).toContain(snippet);
       }
-      if (name === 'counter-logic') {
-        const trigger = result.triggerResult as { result?: { newCount?: number } };
-        expect(trigger.result?.newCount).toBe(2);
-      }
-      if (name === 'late-payment-logic') {
-        const trigger = result.triggerResult as { result?: { penalty?: { doubleValue?: number; currencyCode?: string } } };
-        expect(trigger.result?.penalty?.doubleValue).toBe(525);
-        expect(trigger.result?.penalty?.currencyCode).toBe('USD');
+
+      if (fixture.expected.triggerResultContains) {
+        const trigger = first.triggerResult as { result?: Record<string, unknown> };
+        expect(trigger.result).toMatchObject(fixture.expected.triggerResultContains);
       }
     });
 
     it('renders the {{else}} branch when an optional property is omitted', async () => {
-      const artifacts = loadFixture('optional-and-clauses');
-      const sample = { ...(artifacts.sampleJson as Record<string, unknown>) };
+      const optionalFixture = fixtures.find((f) => f.id === 'optional-and-clauses')!;
+      const sample = { ...(optionalFixture.artifacts.sampleJson as Record<string, unknown>) };
       delete sample.loyaltyStatus;
 
-      const result = await validateTemplateArtifacts({ ...artifacts, sampleJson: sample }, { currentTime: FIXED_NOW });
+      const result = await validateTemplateArtifacts(
+        { ...optionalFixture.artifacts, sampleJson: sample },
+        { currentTime: FIXED_NOW },
+      );
       expect(result.ok).toBe(true);
       expect(result.renderedMarkdown).toContain('No loyalty status on file.');
     });

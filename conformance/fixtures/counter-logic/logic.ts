@@ -31,10 +31,12 @@ class CounterLogic extends TemplateLogic<ICounterContract, ICounterState> {
       throw new Error(`Count ${newCount} exceeds maximum ${data.maxCount}`);
     }
 
+    const timestamp = request.$timestamp ?? new Date().toISOString();
+
     return {
       result: {
         $class: 'org.acme.counter@1.0.0.CounterResponse',
-        $timestamp: new Date().toISOString(),
+        $timestamp: timestamp,
         message: `${data.owner}'s count is now ${newCount}`,
         newCount,
       },
@@ -48,7 +50,7 @@ class CounterLogic extends TemplateLogic<ICounterContract, ICounterState> {
       events: [
         {
           $class: 'org.acme.counter@1.0.0.CounterUpdated',
-          $timestamp: new Date().toISOString(),
+          $timestamp: timestamp,
           previousCount: currentCount,
           nextCount: newCount,
         },

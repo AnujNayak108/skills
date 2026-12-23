@@ -10,11 +10,13 @@ class LatePaymentLogic extends TemplateLogic<ILatePaymentContract> {
     data: ILatePaymentContract,
     request: ILatePaymentRequest,
   ): Promise<TriggerResponse> {
+    const timestamp = request.$timestamp ?? new Date().toISOString();
+
     if (data.forceMajeure && request.forceMajeure) {
       return {
         result: {
           $class: 'org.acme.latepayment@1.0.0.LatePaymentResponse',
-          $timestamp: new Date().toISOString(),
+          $timestamp: timestamp,
           penalty: {
             $class: 'org.accordproject.money@0.3.0.MonetaryAmount',
             doubleValue: 0,
@@ -25,7 +27,7 @@ class LatePaymentLogic extends TemplateLogic<ILatePaymentContract> {
     }
 
     const agreedDate = new Date(request.agreedPayment);
-    const evalDate = request.$timestamp ? new Date(request.$timestamp) : new Date();
+    const evalDate = new Date(timestamp);
     const diffMs = Math.max(0, evalDate.getTime() - agreedDate.getTime());
     const daysOverdue = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
     const periods = Math.floor(daysOverdue / data.penaltyDuration.amount);
@@ -36,7 +38,7 @@ class LatePaymentLogic extends TemplateLogic<ILatePaymentContract> {
     return {
       result: {
         $class: 'org.acme.latepayment@1.0.0.LatePaymentResponse',
-        $timestamp: new Date().toISOString(),
+        $timestamp: timestamp,
         penalty: {
           $class: 'org.accordproject.money@0.3.0.MonetaryAmount',
           doubleValue: penaltyValue,
